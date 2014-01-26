@@ -1,0 +1,13 @@
+diff -rupN mod_nss-1.0.8.orig/nss.conf.in mod_nss-1.0.8.patched/nss.conf.in
+--- mod_nss-1.0.8.orig/nss.conf.in	2013-11-12 14:07:54.000000000 -0800
++++ mod_nss-1.0.8.patched/nss.conf.in	2013-11-12 14:31:28.000000000 -0800
+@@ -99,6 +99,9 @@ LogLevel warn
+ 
+ #   SSL Engine Switch:
+ #   Enable/Disable SSL for this virtual host.
++<IfModule mod_ssl.c>
++    SSLEngine off
++</IfModule>
+ NSSEngine on
+ 
+ #   SSL Cipher Suite:

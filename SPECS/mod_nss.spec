@@ -6,7 +6,7 @@
 
 Name: mod_nss
 Version: 1.0.8
-Release: 25%{?dist}
+Release: 32%{?dist}
 Summary: SSL/TLS module for the Apache HTTP server
 Group: System Environment/Daemons
 License: ASL 2.0
@@ -48,6 +48,10 @@ Patch17: mod_nss-tlsv1_1.patch
 Patch18: mod_nss-sslmultiproxy.patch
 Patch19: mod_nss-sslmultiproxy_2.patch
 Patch20: mod_nss-docs-fix.patch
+Patch21: mod_nss-SSLEngine-off.patch
+Patch22: mod_nss-unused-filter_ctx.patch
+Patch23: mod_nss-nssverifyclient.patch
+Patch24: mod_nss-usecases.patch
 
 %description
 The mod_nss module provides strong cryptography for the Apache Web
@@ -82,6 +86,10 @@ security library.
 %patch18 -p1 -b .sslmultiproxy
 %endif
 %patch20 -p1 -b .docs-fix
+%patch21 -p1 -b .SSLEngine-off
+%patch22 -p1 -b .unused-filter_ctx
+%patch23 -p1 -b .nssverifyclient
+%patch24 -p1 -b .usecases
 
 # Touch expression parser sources to prevent regenerating it
 touch nss_expr_*.[chyl]
@@ -192,11 +200,45 @@ fi
 %{_sbindir}/gencert
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.0.8-32
+- Mass rebuild 2014-01-24
+
+* Mon Jan 13 2014 Matthew Harmsen <mharmsen@redhat.com> - 1.0.8-31
+- Resolves: rhbz #1029360
+- Bugzilla Bug #1029360 - ambiguous/invalid ENVR in httpd-mmn Provides/Requires
+- corrected typo on date
+
+* Mon Jan 13 2014 Matthew Harmsen <mharmsen@redhat.com> - 1.0.8-30
+- Resolves: rhbz #1029360
+- Bugzilla Bug #1029360 - ambiguous/invalid ENVR in httpd-mmn Provides/Requires
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.0.8-29
+- Mass rebuild 2013-12-27
+
+* Wed Nov 27 2013 Matthew Harmsen <mharmsen@redhat.com> - 1.0.8-28
+- Resolves: rhbz #1030276
+- [mod_nss-usecases.patch]
+- Bugzilla Bug #1030276 - mod_nss not working in FIPS mode
+
+* Fri Nov 15 2013 Rob Crittenden <rcritten@redhat.com> - 1.0.8-27
+- Resolves: CVE-2013-4566
+- Bugzilla Bug #1024536 - mod_nss: incorrect handling of NSSVerifyClient in
+  directory context [rhel-7.0] (rcritten)
+- Bugzilla Bug #1030845 - mod_nss: do not use %%configure in %%changelog
+  (mharmsen)
+
+* Tue Nov 12 2013 Joe Orton <jorton@redhat.com> - 1.0.8-26
+- [mod_nss-SSLEngine-off.patch]
+- Bugzilla Bug #1029042 - Implicit SSLEngine for 443 port breaks mod_nss
+  configuration (jorton)
+- [mod_nss-unused-filter_ctx.patch]
+- Bugzilla Bug #1029665 - Remove unused variable 'filter_ctx' (mharmsen)
+
 * Fri Nov  1 2013 Tomas Hoger <thoger@redhat.com> - 1.0.8-25
 - Bugzilla Bug #1025317 - mod_nss: documentation formatting fixes [rhel-7]
 
 * Thu Oct 24 2013 Matthew Harmsen <mharmsen@redhat.com> - 1.0.8-24
-- Add '--enable-ecc' option to '%configure' line under '%build' section of
+- Add '--enable-ecc' option to %%configure line under %%build section of
   this spec file (mharmsen)
 - Bumped version build/runtime requirements for NSPR and NSS (mharmsen)
 - [mod_nss-PK11_ListCerts_2.patch]
