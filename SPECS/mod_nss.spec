@@ -6,7 +6,7 @@
 
 Name: mod_nss
 Version: 1.0.8
-Release: 32%{?dist}
+Release: 33%{?dist}
 Summary: SSL/TLS module for the Apache HTTP server
 Group: System Environment/Daemons
 License: ASL 2.0
@@ -52,6 +52,7 @@ Patch21: mod_nss-SSLEngine-off.patch
 Patch22: mod_nss-unused-filter_ctx.patch
 Patch23: mod_nss-nssverifyclient.patch
 Patch24: mod_nss-usecases.patch
+Patch25: mod_nss-default-NSSProtocol.patch
 
 %description
 The mod_nss module provides strong cryptography for the Apache Web
@@ -90,6 +91,7 @@ security library.
 %patch22 -p1 -b .unused-filter_ctx
 %patch23 -p1 -b .nssverifyclient
 %patch24 -p1 -b .usecases
+%patch25 -p1 -b .default-NSSProtocol
 
 # Touch expression parser sources to prevent regenerating it
 touch nss_expr_*.[chyl]
@@ -200,6 +202,10 @@ fi
 %{_sbindir}/gencert
 
 %changelog
+* Mon Jan  5 2015 Matthew Harmsen <mharmsen@redhat.com> - 1.0.8-33
+- Resolves: rhbz #1169871
+- Bugzilla Bug #1169871 -  Default configuration enables SSL3
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.0.8-32
 - Mass rebuild 2014-01-24
 
