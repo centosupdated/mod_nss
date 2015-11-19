@@ -2,23 +2,30 @@
 %{!?_httpd_confdir:    %{expand: %%global _httpd_confdir    %%{_sysconfdir}/httpd/conf.d}}
 # /etc/httpd/conf.d with httpd < 2.4 and defined as /etc/httpd/conf.modules.d with httpd >= 2.4
 %{!?_httpd_modconfdir: %{expand: %%global _httpd_modconfdir %%{_sysconfdir}/httpd/conf.d}}
-%{!?_httpd_mmn: %{expand: %%global _httpd_mmn %%(cat %{_includedir}/httpd/.mmn 2>/dev/null || echo missing-httpd-devel)}}
+%{!?_httpd_mmn: %{expand: %%global _httpd_mmn %%(cat %{_includedir}/httpd/.mmn 2>/dev/null || echo 0-0)}}
 
 Name: mod_nss
-Version: 1.0.8
-Release: 33%{?dist}
+Version: 1.0.11
+Release: 6%{?dist}
 Summary: SSL/TLS module for the Apache HTTP server
 Group: System Environment/Daemons
 License: ASL 2.0
-URL: http://directory.fedoraproject.org/wiki/Mod_nss
-Source: http://directory.fedoraproject.org/sources/%{name}-%{version}.tar.gz
+URL: https://fedorahosted.org/mod_nss/
+Source: http://fedorahosted.org/released/mod_nss/%{name}-%{version}.tar.gz
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
-BuildRequires: nspr-devel >= 4.9.2, nss-devel >= 3.14.0.0
+BuildRequires: nspr-devel >= 4.10.8, nss-devel >= 3.19.1
 BuildRequires: httpd-devel, apr-devel, apr-util-devel
 BuildRequires: pkgconfig
+BuildRequires: autoconf
+BuildRequires: automake
+BuildRequires: libtool
+# Needed for make check
+BuildRequires: openssl
+BuildRequires: python-nose
+BuildRequires: python-requests
 Requires: httpd-mmn = %{_httpd_mmn}
 Requires(post): httpd, nss-tools
-Requires: nss%{?_isa} >= 3.14.0.0
+Requires: nss%{?_isa} >= 3.19.1
 # Although the following change reverses the desire of Bugzilla Bug #601939, it
 # was provided to suppress the dangling symlink warning of Bugzilla Bug #906089
 # as exposed via 'rpmlint'.
@@ -28,31 +35,19 @@ Requires: %{_libdir}/libnssckbi.so
 Patch1: mod_nss-conf.patch
 # Generate a password-less NSS database
 Patch2: mod_nss-gencert.patch
-# Properly set blocking status when no data is available
-Patch3: mod_nss-wouldblock.patch
-# Add options for tuning client negotiate in NSS
-Patch4: mod_nss-negotiate.patch
-Patch5: mod_nss-reverseproxy.patch
-Patch6: mod_nss-PK11_ListCerts_2.patch
-Patch7: mod_nss-pcachesignal.h
-Patch8: mod_nss-reseterror.patch
-Patch9: mod_nss-lockpcache.patch
-Patch10: mod_nss-httpd24.patch
-Patch11: mod_nss-overlapping_memcpy.patch
-Patch12: mod_nss-man.patch
-Patch13: mod_nss-array_overrun.patch
-Patch14: mod_nss-clientauth.patch
-Patch15: mod_nss-no_shutdown_if_not_init_2.patch
-Patch16: mod_nss-proxyvariables.patch
-Patch17: mod_nss-tlsv1_1.patch
-Patch18: mod_nss-sslmultiproxy.patch
-Patch19: mod_nss-sslmultiproxy_2.patch
-Patch20: mod_nss-docs-fix.patch
-Patch21: mod_nss-SSLEngine-off.patch
-Patch22: mod_nss-unused-filter_ctx.patch
-Patch23: mod_nss-nssverifyclient.patch
-Patch24: mod_nss-usecases.patch
-Patch25: mod_nss-default-NSSProtocol.patch
+Patch3: mod_nss-parallel-build.patch
+Patch4: mod_nss-doc-changes.patch
+Patch5: mod_nss-cipher-logical_and.patch
+# Disable some of the in-tree tests because TPS fails
+Patch6: mod_nss-makecheck.patch
+# Only enable a cipher if is the magic number 1
+Patch7: mod_nss-cipher-set.patch
+# Don't enable NULL ciphers for DEFAULT:aRSA
+Patch8: mod_nss-default-null.patch
+# Add openssl cipher macro EECDH
+Patch9: mod_nss-eecdh_cipher.patch
+# Add two new SHA384 ciphers in NSS
+Patch10: mod_nss-sha384_cipher.patch
 
 %description
 The mod_nss module provides strong cryptography for the Apache Web
@@ -64,34 +59,14 @@ security library.
 %setup -q
 %patch1 -p1 -b .conf
 %patch2 -p1 -b .gencert
-%patch3 -p1 -b .wouldblock
-%patch4 -p1 -b .negotiate
-%patch5 -p1 -b .reverseproxy
-%patch6 -p1 -b .PK11_ListCerts_2
-%patch7 -p1 -b .pcachesignal.h
-%patch8 -p1 -b .reseterror
-%patch9 -p1 -b .lockpcache
-%if 0%{?fedora} >= 18 || 0%{?rhel} >= 7
-%patch10 -p1 -b .httpd24
-%endif
-%patch11 -p1 -b .overlapping_memcpy
-%patch12 -p1 -b .man
-%patch13 -p1 -b .array_overrun
-%patch14 -p1 -b .clientauth
-%patch15 -p1 -b .no_shutdown_if_not_init_2
-%patch16 -p1 -b .proxyvariables
-%patch17 -p1 -b .tlsv1_1
-%if 0%{?fedora} >= 18 || 0%{?rhel} >= 7
-%patch19 -p1 -b .sslmultiproxy_2
-%else
-%patch18 -p1 -b .sslmultiproxy
-%endif
-%patch20 -p1 -b .docs-fix
-%patch21 -p1 -b .SSLEngine-off
-%patch22 -p1 -b .unused-filter_ctx
-%patch23 -p1 -b .nssverifyclient
-%patch24 -p1 -b .usecases
-%patch25 -p1 -b .default-NSSProtocol
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
 
 # Touch expression parser sources to prevent regenerating it
 touch nss_expr_*.[chyl]
@@ -111,6 +86,7 @@ NSS_LIB_DIR=`/usr/bin/pkg-config --variable=libdir nss`
 
 NSS_BIN=`/usr/bin/pkg-config --variable=exec_prefix nss`
 
+autoreconf -i -f
 %configure \
     --with-nss-lib=$NSS_LIB_DIR \
     --with-nss-inc=$NSS_INCLUDE_DIR \
@@ -163,6 +139,9 @@ touch $RPM_BUILD_ROOT%{_sysconfdir}/httpd/alias/install.log
 
 perl -pi -e "s:$NSS_LIB_DIR:$NSS_BIN:" $RPM_BUILD_ROOT%{_sbindir}/gencert
 
+%check
+make check
+
 %clean
 rm -rf $RPM_BUILD_ROOT
 
@@ -202,6 +181,35 @@ fi
 %{_sbindir}/gencert
 
 %changelog
+* Tue Sep 22 2015 Rob Crittenden <rcritten@redhat.com> - 1.0.11-6
+- Add the supported NSS SHA384 ciphers (#1253570)
+- Add kECDH, AECDH, ECDSA and aECDSA macros (#1253570)
+- Bump the NSS BR and Requires so the new ciphers are available
+- Bump the NSPR Requires to match NSS
+
+* Mon Sep 21 2015 Rob Crittenden <rcritten@redhat.com> - 1.0.11-5
+- Don't enable NULL ciphers in DEFAULT macro (#1253570)
+- Add OpenSSL cipher macro EECDH (#1160745)
+- Disable the live server testing in make check because it
+  may run as root and fail horribly (#1160745)
+
+* Thu Aug 27 2015 Rob Crittenden <rcritten@redhat.com> - 1.0.11-4
+- Handle permanently disabled ciphers in call to SSL_CipherPrefSet
+  (#1160745)
+
+* Mon Aug 17 2015 Rob Crittenden <rcritten@redhat.com> - 1.0.11-3
+- Fix logical and support in cipher strings CVE-2015-3277
+  (#1253570)
+- Add missing BuildRequires and small patch to use requests.urllib3
+  to fix make check (#1253570)
+
+* Wed Jul 29 2015 Matthew Harmsen <mharmsen@redhat.com> - 1.0.11-2
+- Resolves: rhbz #1066236
+- Bugzilla Bug #1066236 - mod_nss: documentation formatting fixes
+
+* Thu Jun 11 2015 Rob Crittenden <rcritten@redhat.com> - 1.0.11-1
+- Resolves: rhbz #1160745 - Rebase mod_nss to 1.0.11
+
 * Mon Jan  5 2015 Matthew Harmsen <mharmsen@redhat.com> - 1.0.8-33
 - Resolves: rhbz #1169871
 - Bugzilla Bug #1169871 -  Default configuration enables SSL3
