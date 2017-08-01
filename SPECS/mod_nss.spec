@@ -6,7 +6,7 @@
 
 Name: mod_nss
 Version: 1.0.14
-Release: 7%{?dist}
+Release: 10%{?dist}
 Summary: SSL/TLS module for the Apache HTTP server
 Group: System Environment/Daemons
 License: ASL 2.0
@@ -48,6 +48,16 @@ Patch6: mod_nss-remove-r-user-from-hook-fixup.patch
 Patch7: mod_nss-clean-semaphore.patch
 # Check certificate database directory permissions
 Patch8: mod_nss-certdb-permissions.patch
+# Die on invalid Protocol settings
+Patch9: mod_nss-invalid-protocol-setting.patch
+# Handle group membership when testing file perms
+Patch10: mod_nss-group-permissions.patch
+# Add OCSP cache tuning directives
+Patch11: mod_nss-ocsp-tuning-knobs.patch
+# Use NoDBInit in nss_pcache
+Patch12: mod_nss-pcache_nodbinit.patch
+# Update nss_pcache man page to drop directory and prefix
+Patch13: mod_nss-nss_pcache_man.patch
 
 %description
 The mod_nss module provides strong cryptography for the Apache Web
@@ -65,6 +75,11 @@ security library.
 %patch6 -p1 -b .remove_r_user
 %patch7 -p1 -b .semaphore
 %patch8 -p1 -b .permissions
+%patch9 -p1 -b .protocol_fatal
+%patch10 -p1 -b .group_permissions
+%patch11 -p1 -b .ocsp_tuning
+%patch12 -p1 -b .pcache_nodbinit
+%patch13 -p1 -b .pcache_man
 
 # Touch expression parser sources to prevent regenerating it
 touch nss_expr_*.[chyl]
@@ -179,6 +194,20 @@ fi
 %{_sbindir}/gencert
 
 %changelog
+* Wed May 10 2017 Rob Crittenden <rcritten@redhat.com> - 1.0.14-10
+- Apply the nss_pcache man page patch (#1382102)
+
+* Wed May 10 2017 Rob Crittenden <rcritten@redhat.com> - 1.0.14-9
+- Update nss_pcache.8 to drop directory and prefix options (#1382102)
+
+- Don't share mod_nss NSS database with nss_pcache (#1382102)
+* Thu Feb 23 2017 Rob Crittenden <rcritten@redhat.com> - 1.0.14-8
+- Fail start start when there are invalid Protocols defined (#1389114)
+- Handle group membership when testing NSS database filesystem
+  permissions (#1395300)
+- Add OCSP cache tuning directives (#1392582) 
+- Don't share mod_nss NSS database with nss_pcache (#1382102)
+
 * Wed Sep 21 2016 Rob Crittenden <rcritten@redhat.com> - 1.0.14-7
 - Add the permission patch to the repository (#1312583)
 
