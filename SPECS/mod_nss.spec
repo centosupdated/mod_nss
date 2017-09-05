@@ -6,7 +6,7 @@
 
 Name: mod_nss
 Version: 1.0.14
-Release: 10%{?dist}
+Release: 10%{?dist}.1
 Summary: SSL/TLS module for the Apache HTTP server
 Group: System Environment/Daemons
 License: ASL 2.0
@@ -58,6 +58,8 @@ Patch11: mod_nss-ocsp-tuning-knobs.patch
 Patch12: mod_nss-pcache_nodbinit.patch
 # Update nss_pcache man page to drop directory and prefix
 Patch13: mod_nss-nss_pcache_man.patch
+# Fix TLS Session cache
+Patch14: mod_nss-session_cache.patch
 
 %description
 The mod_nss module provides strong cryptography for the Apache Web
@@ -80,6 +82,7 @@ security library.
 %patch11 -p1 -b .ocsp_tuning
 %patch12 -p1 -b .pcache_nodbinit
 %patch13 -p1 -b .pcache_man
+%patch14 -p1 -b .session_cache
 
 # Touch expression parser sources to prevent regenerating it
 touch nss_expr_*.[chyl]
@@ -194,6 +197,9 @@ fi
 %{_sbindir}/gencert
 
 %changelog
+* Wed Jul 19 2017 Rob Crittenden <rcritten@redhat.com> - 1.0.14-10.1
+- TLS session cache was not working (#1479766)
+
 * Wed May 10 2017 Rob Crittenden <rcritten@redhat.com> - 1.0.14-10
 - Apply the nss_pcache man page patch (#1382102)
 
